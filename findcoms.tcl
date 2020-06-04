@@ -4,6 +4,14 @@
 # configuration files and other file outputs.
 set program_name findcoms
 
+set thisfile [file normalize [info script]]
+
+# Directory where this script lives
+set program_directory [file dirname $thisfile]
+
+# Directory from which the script was invoked
+set invoked_directory [pwd]
+
 # This software's version.  Anything set here will be clobbered by the
 # makefile when starpacks are built.
 set revcode 1.0
@@ -279,7 +287,7 @@ set output_file_name $params(o)
 
 # Open the output file
 try {
-    set fid [open $root_directory/$output_file_name w]
+    set fid [open $invoked_directory/$output_file_name w]
     puts "Opened $output_file_name"
 } trap {} {message optdict} {
     puts $message
