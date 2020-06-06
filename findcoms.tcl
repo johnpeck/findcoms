@@ -47,18 +47,6 @@ if {$tcl_platform(os) eq "Windows NT"} {
 # Provides splitx needed to split strings on substrings
 package require textutil
 
-proc iterint {start points} {
-    # Return a list of increasing integers starting with start with
-    # length points
-    set count 0
-    set intlist [list]
-    while {$count < $points} {
-	lappend intlist [expr $start + $count]
-	incr count
-    }
-    return $intlist
-}
-
 proc dashline {width} {
     # Return a string of dashes of length width
     set dashline ""
@@ -85,10 +73,6 @@ proc detect_vcps {} {
     # Windows -- returns a dictionary of:
     #
     # (COM port): vendor_id, product_id, composite_index
-    #
-    # Linux -- returns a list of:
-    #
-    # (Filesystem node) (ID_SERIAL)-(ID_USB_INTERFACE)
     set vcp_dict [dict create]
     switch $::tcl_platform(os) {
 	{Linux} {
@@ -120,7 +104,6 @@ proc detect_vcps {} {
 			if {[string first "ID_MODEL_ID=" $line] >= 0} {
 			    set product_id [string trimleft [lindex [split $line "= \n"] 1] 0]
 			}
-			
 
 		    }
 		} trap CHILDSTATUS {results options} {
@@ -144,7 +127,7 @@ proc detect_vcps {} {
 	    foreach element [twapi::devinfoset_elements $dfs] {
 		catch {twapi::devinfoset_element_registry_property $dfs $element class} classname
 		if {$classname eq "Ports"} {
-		    # USB/serial ports are part of the "ports" class		    
+		    # USB/serial ports are part of the "ports" class
 		    catch {twapi::devinfoset_element_registry_property $dfs $element friendlyname} friendlyname
 		    puts "Friendlyname is $friendlyname"
 		    # Get the COMn number from the friendlyname.  Friendlynames look like
@@ -152,11 +135,11 @@ proc detect_vcps {} {
 		    # USB Serial Device (COM5)
 		    set vcp [lindex [split $friendlyname "()"] 1]
 		    catch {twapi::devinfoset_element_registry_property $dfs $element mfg} mfg
-		    puts "  Manufacturer is $mfg"		    
+		    puts "  Manufacturer is $mfg"
 		    catch {twapi::devinfoset_element_registry_property $dfs $element hardwareid} hardwareid_list
 		    # There may be more than one entry in the hardare ID list.  Just use the first one.
 		    set hwid [lindex $hardwareid_list 0]
-		    puts "  Hardwareid is $hwid"		   		    
+		    puts "  Hardwareid is $hwid"
 		    set vendor_id [get_windows_hwid_value $hwid "VID_"]
 		    set product_id [get_windows_hwid_value $hwid "PID_"]
 		    set composite_index [get_windows_hwid_value $hwid "MI_"]
@@ -179,7 +162,6 @@ proc detect_vcps {} {
 
     return $vcp_dict
 }
-
 
 proc get_pololu_isp_vcp {} {
     # Return the Virtual Com Port corresponding to the Pololu programmer
@@ -231,7 +213,6 @@ proc get_pololu_uart_vcp {} {
     return ""
 }
 
-
 proc get_arduino_vcp {} {
     # Return the Virtual Com Port corresponding to an Arduino
     #
@@ -250,13 +231,11 @@ proc get_arduino_vcp {} {
 	puts "  Composite index: $index"
 	if {[lsearch -exact -nocase $vid_match_list $vid] >= 0} {
 	    puts "Found Arduino at $vcp"
-	    return $vcp		    
+	    return $vcp
 	}
     }
     return ""
 }
-
-
 
 if {$params(d?)} {
     # List the known devices
