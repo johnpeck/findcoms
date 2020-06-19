@@ -1,8 +1,8 @@
 # Findcoms #
 
 Find virtual serial (COM) port names for connected Arduinos and Pololu
-AVR programmers. Write a file with the discovered name so that Make
-can access it.
+AVR programmers. Write a file with the discovered name so that you can
+use it in a makefile.
 
 ## Prerequisites ##
 
@@ -20,7 +20,21 @@ Windows](https://www.magicsplat.com/tcl-installer/index.html).
 
 ## What devices does it detect? ##
 
+Starting Findcoms with the `-d?` flag will tell you which devices it
+can detect.  The screenshot below shows this along with the `TCLLIB`
+environment variable you'll need.
+
 ![List d params shot](/images/list_d_params_shot.png)
+
+## Detecting a device (Windows) ##
+
+The screenshot below shows Findcoms looking for a connected [Pololu USB AVR
+Programmer v2](https://www.pololu.com/product/3170).  This is a
+composite USB device -- it shows up as two COM ports.  One is a
+USB/UART interface, and the other is an AVR ISP programmer.  Findcoms
+writes the COM port for the ISP programmer to `vcp.txt` -- the default filename.
+
+![Pololu isp detection shot](/images/pololu_isp_detection_shot.png)
 
 
 
