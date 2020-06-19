@@ -36,5 +36,16 @@ writes the COM port for the ISP programmer to `vcp.txt` -- the default filename.
 
 ![Pololu isp detection shot](/images/pololu_isp_detection_shot.png)
 
+## Using the detected device in a makefile ##
+
+You can use the contents of `vcp.txt` in a makefile with a shell
+command:
+
+isp_vcp = $(shell cat vcp.txt)
+
+You can add `vcp.txt` as a prerequisite for something like a
+`burn_flash` target to make sure the file is updated before the recipe
+is executed.
+
 
 
