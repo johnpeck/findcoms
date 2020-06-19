@@ -47,6 +47,18 @@ if {$tcl_platform(os) eq "Windows NT"} {
 # Provides splitx needed to split strings on substrings
 package require textutil
 
+proc iterint {start points} {
+    # Return a list of increasing integers starting with start with
+    # length points
+    set count 0
+    set intlist [list]
+    while {$count < $points} {
+	lappend intlist [expr $start + $count]
+	incr count
+    }
+    return $intlist
+}
+
 proc dashline {width} {
     # Return a string of dashes of length width
     set dashline ""

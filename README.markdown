@@ -11,9 +11,16 @@ run. [ActiveState](https://www.activestate.com/products/tcl/) has nice
 installers for Windows and Linux. The ActiveTcl distribution comes
 with the
 [textutil](http://docs.activestate.com/activetcl/8.5/tcl/tcllib/textutil/textutil.html)
-package, which you'll also need.
+package, part of Tcllib, which you'll also need.
 
 If you're using Windows, you'll need the
 [TWAPI](https://twapi.magicsplat.com/) package. The ActiveState
-distribution includes this.
+distribution includes this, as does [Magicsplat Tcl/Tk for
+Windows](https://www.magicsplat.com/tcl-installer/index.html).
+
+## What devices does it detect? ##
+
+![List d params shot](/images/list_d_params_shot.png)
+
+
 
