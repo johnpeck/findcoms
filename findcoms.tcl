@@ -296,6 +296,10 @@ switch $params(d) {
     "arduino" {
 	set vcp [get_arduino_vcp]
     }
+    default {
+	puts "Unrecognized -d parameter: $params(d)"
+	exit
+    }
 }
 
 if {$vcp eq ""} {
