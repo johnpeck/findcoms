@@ -24,8 +24,8 @@ package require cmdline
 set usage "usage: [file tail $argv0] \[options]"
 
 set options {
-    {d.arg "pololu_isp" "Device name"}
-    {d? "List device names"}
+    {d.arg "pololu_isp" "Device name to find (see list with d?)"}
+    {d? "List available device names"}
     {o.arg "vcp.txt" "Output file name"}
 
 }
@@ -249,6 +249,30 @@ proc get_arduino_vcp {} {
     return ""
 }
 
+proc get_espruino_original_vcp {} {
+    # Return the Virtual Com Port corresponding to an Original
+    # Espruino board
+    #
+    # Original Espruino boards have a STMicroelectronics (VID =
+    # 0x0483) uC with a PID = 0x5740.
+    set vid_match_list [list 483]
+    set vcp_dict [detect_vcps]
+    foreach {vcp} [dict keys $vcp_dict] {
+	puts "Found $vcp"
+	set vid [dict get $vcp_dict $vcp vendor_id]
+	set pid [dict get $vcp_dict $vcp product_id]
+	set index [dict get $vcp_dict $vcp composite_index]
+	puts "  Vendor ID: 0x$vid"
+	puts "  Product ID: 0x$pid"
+	puts "  Composite index: $index"
+	if {[lsearch -exact -nocase $vid_match_list $vid] >= 0} {
+	    puts "Found Original Espruino at $vcp"
+	    return $vcp
+	}
+    }
+    return ""
+}
+
 if {$params(d?)} {
     # List the known devices
     set name_width 20
@@ -270,6 +294,9 @@ if {$params(d?)} {
     puts [format $format_string $name_width "arduino" \
 	      $description_width \
 	      "Arduino USB/UART interface"]
+    puts [format $format_string $name_width "espruino_original" \
+	      $description_width \
+	      "Original Espruino board"]
     exit
 
 }
@@ -295,6 +322,9 @@ switch $params(d) {
     }
     "arduino" {
 	set vcp [get_arduino_vcp]
+    }
+    "espruino_original" {
+	set vcp [get_espruino_original_vcp]
     }
     default {
 	puts "Unrecognized -d parameter: $params(d)"
