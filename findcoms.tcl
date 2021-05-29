@@ -24,6 +24,7 @@ package require cmdline
 set usage "usage: [file tail $argv0] \[options]"
 
 set options {
+    {a  "List all discovered devices"}
     {d.arg "pololu_isp" "Device name to find (see list with d?)"}
     {d? "List available device names"}
     {o.arg "vcp.txt" "Output file name"}
@@ -273,6 +274,31 @@ proc get_espruino_original_vcp {} {
     return ""
 }
 
+proc get_qinheng_rs232_vcp {} {
+    # Return the Virtual Com Port corresponding to the QinHeng
+    # USB/RS-232 cable.
+    #
+    # QinHeng USB/RS-232 cables have VID = 0x1A86 and PID = 7523.
+    set vid_match_list [list 1a86]
+    set pid_match_list [list 7523]
+    set vcp_dict [detect_vcps]
+    foreach {vcp} [dict keys $vcp_dict] {
+	puts "Found $vcp"
+	set vid [dict get $vcp_dict $vcp vendor_id]
+	set pid [dict get $vcp_dict $vcp product_id]
+	set index [dict get $vcp_dict $vcp composite_index]
+	puts "  Vendor ID: 0x$vid"
+	puts "  Product ID: 0x$pid"
+	puts "  Composite index: $index"
+	if {[lsearch -exact -nocase $vid_match_list $vid] >= 0 &&
+	    [lsearch -exact -nocase $pid_match_list $pid] >= 0} {
+	    puts "Found QinHeng USB/RS-232 at $vcp"
+	    return $vcp
+	}
+    }
+    return ""
+}
+
 if {$params(d?)} {
     # List the known devices
     set name_width 20
@@ -297,6 +323,9 @@ if {$params(d?)} {
     puts [format $format_string $name_width "espruino_original" \
 	      $description_width \
 	      "Original Espruino board"]
+    puts [format $format_string $name_width "qinheng_rs232" \
+	      $description_width \
+	      "QinHeng Electronics USB/RS-232 cable based on the CH340 IC"]
     exit
 
 }
@@ -309,6 +338,12 @@ try {
     puts "Opened $output_file_name"
 } trap {} {message optdict} {
     puts $message
+    exit
+}
+
+if {$params(a)} {
+    # Print all discovered devices
+    set vcp_dict [detect_vcps]
     exit
 }
 
@@ -325,6 +360,9 @@ switch $params(d) {
     }
     "espruino_original" {
 	set vcp [get_espruino_original_vcp]
+    }
+    "qinheng_rs232" {
+	set vcp [get_qinheng_rs232_vcp]
     }
     default {
 	puts "Unrecognized -d parameter: $params(d)"
