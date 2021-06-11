@@ -299,6 +299,31 @@ proc get_qinheng_rs232_vcp {} {
     return ""
 }
 
+proc get_qinheng_rs485_vcp {} {
+    # Return the Virtual Com Port corresponding to the QinHeng
+    # USB/RS-232 cable.
+    #
+    # QinHeng USB/RS-232 cables have VID = 0x1A86 and PID = 7523.
+    set vid_match_list [list 1a86]
+    set pid_match_list [list 5523]
+    set vcp_dict [detect_vcps]
+    foreach {vcp} [dict keys $vcp_dict] {
+	puts "Found $vcp"
+	set vid [dict get $vcp_dict $vcp vendor_id]
+	set pid [dict get $vcp_dict $vcp product_id]
+	set index [dict get $vcp_dict $vcp composite_index]
+	puts "  Vendor ID: 0x$vid"
+	puts "  Product ID: 0x$pid"
+	puts "  Composite index: $index"
+	if {[lsearch -exact -nocase $vid_match_list $vid] >= 0 &&
+	    [lsearch -exact -nocase $pid_match_list $pid] >= 0} {
+	    puts "Found QinHeng USB/RS-232 at $vcp"
+	    return $vcp
+	}
+    }
+    return ""
+}
+
 if {$params(d?)} {
     # List the known devices
     set name_width 20
@@ -326,6 +351,9 @@ if {$params(d?)} {
     puts [format $format_string $name_width "qinheng_rs232" \
 	      $description_width \
 	      "QinHeng Electronics USB/RS-232 cable based on the CH340 IC"]
+    puts [format $format_string $name_width "qinheng_rs485" \
+	      $description_width \
+	      "QinHeng Electronics USB/RS-485 adaptor based on the CH341 IC"]
     exit
 
 }
@@ -363,6 +391,9 @@ switch $params(d) {
     }
     "qinheng_rs232" {
 	set vcp [get_qinheng_rs232_vcp]
+    }
+    "qinheng_rs485" {
+	set vcp [get_qinheng_rs485_vcp]
     }
     default {
 	puts "Unrecognized -d parameter: $params(d)"
