@@ -324,6 +324,31 @@ proc get_qinheng_rs485_vcp {} {
     return ""
 }
 
+proc get_teensyduino_acm_vcp {} {
+    # Return the Virtual Com Port corresponding to the Teensy 4.0's
+    # Abstract Control Model (serial port) interface.
+    #
+    # Teensyduino Serial uses VID: 0x16c0 and PID: 0x483
+    set vid_match_list [list 16c0]
+    set pid_match_list [list 483]
+    set vcp_dict [detect_vcps]
+    foreach {vcp} [dict keys $vcp_dict] {
+	puts "Found $vcp"
+	set vid [dict get $vcp_dict $vcp vendor_id]
+	set pid [dict get $vcp_dict $vcp product_id]
+	set index [dict get $vcp_dict $vcp composite_index]
+	puts "  Vendor ID: 0x$vid"
+	puts "  Product ID: 0x$pid"
+	puts "  Composite index: $index"
+	if {[lsearch -exact -nocase $vid_match_list $vid] >= 0 &&
+	    [lsearch -exact -nocase $pid_match_list $pid] >= 0} {
+	    puts "Found Teensy serial interface at $vcp"
+	    return $vcp
+	}
+    }
+    return ""
+}
+
 if {$params(d?)} {
     # List the known devices
     set name_width 20
@@ -354,6 +379,9 @@ if {$params(d?)} {
     puts [format $format_string $name_width "qinheng_rs485" \
 	      $description_width \
 	      "QinHeng Electronics USB/RS-485 adaptor based on the CH341 IC"]
+    puts [format $format_string $name_width "teensyduino_acm" \
+	      $description_width \
+	      "Teensyduino Abstract Control Mode (serial) channel"]
     exit
 
 }
@@ -394,6 +422,9 @@ switch $params(d) {
     }
     "qinheng_rs485" {
 	set vcp [get_qinheng_rs485_vcp]
+    }
+    "teensyduino_acm" {
+	set vcp [get_teensyduino_acm_vcp]
     }
     default {
 	puts "Unrecognized -d parameter: $params(d)"
