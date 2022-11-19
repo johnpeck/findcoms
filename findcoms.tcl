@@ -324,6 +324,31 @@ proc get_qinheng_rs485_vcp {} {
     return ""
 }
 
+proc cp2104_friend_vcp {} {
+    # Return the Virtual Com Port corresponding to the Adafruit CP2104
+    # Friend board
+    #
+    # CP2104 Friend boards have VID = 0x10C4 and PID = 0xEA60
+    set vid_match_list [list 10c4]
+    set pid_match_list [list ea60]
+    set vcp_dict [detect_vcps]
+    foreach {vcp} [dict keys $vcp_dict] {
+	puts "Found $vcp"
+	set vid [dict get $vcp_dict $vcp vendor_id]
+	set pid [dict get $vcp_dict $vcp product_id]
+	set index [dict get $vcp_dict $vcp composite_index]
+	puts "  Vendor ID: 0x$vid"
+	puts "  Product ID: 0x$pid"
+	puts "  Composite index: $index"
+	if {[lsearch -exact -nocase $vid_match_list $vid] >= 0 &&
+	    [lsearch -exact -nocase $pid_match_list $pid] >= 0} {
+	    puts "Found CP2104 Friend at $vcp"
+	    return $vcp
+	}
+    }
+    return ""
+}
+
 proc get_teensyduino_acm_vcp {} {
     # Return the Virtual Com Port corresponding to the Teensy 4.0's
     # Abstract Control Model (serial port) interface.
@@ -348,6 +373,72 @@ proc get_teensyduino_acm_vcp {} {
     }
     return ""
 }
+
+proc grep {pattern args matches} {
+    # Taken from DKF at https://wiki.tcl-lang.org/page/grep
+    #
+    # Restrict number of matches since I'm just using this to detect a
+    # pattern in a file.
+    #
+    # Arguments:
+    #   pattern -- The pattern to look for
+    #   args -- Filename or stdin
+    #   matches -- Maximum number of match lines to return
+    if {[llength $args] == 0} {
+        # read from stdin
+        set lnum 0
+        while {[gets stdin line] >= 0} {
+            incr lnum
+            if {[regexp $pattern $line]} {
+                lappend match_line_list "${lnum}:${line}"
+            }
+        }
+    } else {
+        foreach filename $args {
+            set file [open $filename r]
+            set lnum 0
+            while {[gets $file line] >= 0} {
+                incr lnum
+                if {[regexp $pattern $line]} {
+                    lappend match_line_list "${filename}:${lnum}:${line}"
+                }
+            }
+            close $file
+        }
+    }
+    return $match_line_list
+}
+
+proc brltty_installed {} {
+    # Check the system for brltty, which interferes with USB/serial
+    # devices.  Returns true if brltty traces were found.
+    switch $::tcl_platform(os) {
+	{Linux} {
+	    set line_match_list [grep brltty /var/log/syslog 1]
+	    if {[llength $line_match_list] >= 1} {
+		# There's something in syslog that shows brltty is present
+		return true
+	    } else {
+		return false
+	    }
+	}
+	{Windows NT} {
+	    # Don't know if this is a problem on Windows
+	    return false
+	}
+    }
+}
+
+proc brltty_check {} {
+    if [brltty_installed] {
+	puts ""
+	puts "* Warning -- brltty detected in /var/log/syslog. This can interfere with serial devices"
+	puts "* Uninstalling brltty will fix this"
+	puts ""
+    }
+}
+
+    
 
 if {$params(d?)} {
     # List the known devices
@@ -382,6 +473,9 @@ if {$params(d?)} {
     puts [format $format_string $name_width "teensyduino_acm" \
 	      $description_width \
 	      "Teensyduino Abstract Control Mode (serial) channel"]
+    puts [format $format_string $name_width "cp2104_friend" \
+	      $description_width \
+	      "Adafruit CP2104 Friend board"]
     exit
 
 }
@@ -400,6 +494,7 @@ try {
 if {$params(a)} {
     # Print all discovered devices
     set vcp_dict [detect_vcps]
+    brltty_check
     exit
 }
 
@@ -426,6 +521,9 @@ switch $params(d) {
     "teensyduino_acm" {
 	set vcp [get_teensyduino_acm_vcp]
     }
+    "cp2104_friend" {
+	set vcp [cp2104_friend_vcp]
+    }
     default {
 	puts "Unrecognized -d parameter: $params(d)"
 	exit
@@ -434,6 +532,7 @@ switch $params(d) {
 
 if {$vcp eq ""} {
     puts "Did not find any virtual COM port for $params(d)"
+    brltty_check
 } else {
     puts $fid $vcp
 }
