@@ -384,6 +384,7 @@ proc grep {pattern args matches} {
     #   pattern -- The pattern to look for
     #   args -- Filename or stdin
     #   matches -- Maximum number of match lines to return
+    set match_line_list [list]
     if {[llength $args] == 0} {
         # read from stdin
         set lnum 0
@@ -437,8 +438,6 @@ proc brltty_check {} {
 	puts ""
     }
 }
-
-    
 
 if {$params(d?)} {
     # List the known devices
