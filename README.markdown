@@ -1,22 +1,50 @@
-# Findcoms #
+# Findcoms: Find COM and tty serial ports #
 
 Find virtual serial (COM) port names for connected Arduinos and Pololu
 AVR programmers. Write a file with the discovered name so that you can
 use it in a makefile.
 
-## Prerequisites ##
+<!-- markdown-toc start - Don't edit this section. Run M-x markdown-toc-refresh-toc -->
+**Table of Contents**
 
-Findcoms is written in Tcl, and thus needs Tcl to
-run. [ActiveState](https://www.activestate.com/products/tcl/) has nice
-installers for Windows and Linux. The ActiveTcl distribution comes
-with the
-[textutil](http://docs.activestate.com/activetcl/8.5/tcl/tcllib/textutil/textutil.html)
-package, part of Tcllib, which you'll also need.
+- [Findcoms: Find COM and tty serial ports](#findcoms-find-com-and-tty-serial-ports)
+  - [Installing](#installing)
+    - [Linux (Ubuntu)](#linux-ubuntu)
+      - [Install Tcl](#install-tcl)
+      - [Install Tcllib](#install-tcllib)
+    - [Windows](#windows)
+      - [Install Tcl/Tk and Tcllib](#install-tcltk-and-tcllib)
+  - [What devices does it detect?](#what-devices-does-it-detect)
+  - [Detecting a device (Windows)](#detecting-a-device-windows)
+  - [Using the detected device in a makefile](#using-the-detected-device-in-a-makefile)
 
-If you're using Windows, you'll need the
-[TWAPI](https://twapi.magicsplat.com/) package. The ActiveState
-distribution includes this, as does [Magicsplat Tcl/Tk for
-Windows](https://www.magicsplat.com/tcl-installer/index.html).
+<!-- markdown-toc end -->
+
+## Installing ##
+
+### Linux (Ubuntu) ###
+
+#### Install Tcl ####
+
+```
+sudo apt install tcl
+```
+
+#### Install Tcllib ####
+
+Findcoms needs [Tcllib](https://www.tcl-lang.org/software/tcllib/) for
+the [cmdline](https://wiki.tcl-lang.org/page/cmdline) package.
+
+```
+sudo apt install tcllib
+```
+
+### Windows ###
+
+#### Install Tcl/Tk and Tcllib ####
+
+The [Magicsplat](https://www.magicsplat.com/tcl-installer/index.html)
+Tcl/Tk distribution includes Tcllib.
 
 ## What devices does it detect? ##
 
@@ -46,6 +74,4 @@ isp_vcp = $(shell cat vcp.txt)
 You can add `vcp.txt` as a prerequisite for something like a
 `burn_flash` target to make sure the file is updated before the recipe
 is executed.
-
-
 
