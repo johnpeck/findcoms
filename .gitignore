@@ -3,3 +3,6 @@ findcoms.org
 
 # Ignore temporary files
 *~
+
+# Ignore vcp.txt output intended for makefiles
+vcp.txt
