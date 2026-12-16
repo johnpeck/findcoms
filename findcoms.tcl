@@ -109,7 +109,7 @@ proc detect_vcps {} {
 			    set id_serial [lindex [split $line "= \n"] 1]
 			}
 			if {[string first "ID_USB_INTERFACE_NUM=" $line] >= 0} {
-			    set composite_index [string trimleft [lindex [split $line "= \n"] 1] 0]
+			    scan [lindex [split $line "= \n"] 1] %d composite_index
 			}
 			if {[string first "ID_VENDOR_ID=" $line] >= 0} {
 			    set vendor_id [string trimleft [lindex [split $line "= \n"] 1] 0]
